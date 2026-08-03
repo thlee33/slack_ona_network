@@ -1,0 +1,78 @@
+{
+  "total_users": 7,
+  "total_messages": 1420,
+  "overall_avg_frt": 13.8,
+  "anonymized": true,
+  "metrics": [
+    {
+      "별명": "훈",
+      "역할": "PM / 기술총괄",
+      "in_degree": 0.75,
+      "out_degree": 1.0,
+      "betweenness": 0.45,
+      "pagerank": 0.32,
+      "frt_min": 10.0,
+      "평가": "핵심 허브 (모든 팀 간 소통 중계 및 빠른 의사결정)"
+    },
+    {
+      "별명": "수",
+      "역할": "DB PL / 해결사",
+      "in_degree": 0.6,
+      "out_degree": 0.8,
+      "betweenness": 0.22,
+      "pagerank": 0.28,
+      "frt_min": 8.5,
+      "평가": "핵심 지식 허브 (DB/아키텍처 이슈 해결 지원)"
+    },
+    {
+      "별명": "우",
+      "역할": "데이터 분석가",
+      "in_degree": 0.5,
+      "out_degree": 0.5,
+      "betweenness": 0.1,
+      "pagerank": 0.2,
+      "frt_min": 10.0,
+      "평가": "전문 해결사 (공간분석 질의 집중 대응)"
+    },
+    {
+      "별명": "철",
+      "역할": "사업관리 / 기획",
+      "in_degree": 0.5,
+      "out_degree": 0.25,
+      "betweenness": 0.05,
+      "pagerank": 0.15,
+      "frt_min": 30.0,
+      "평가": "관리자 (RFP/제안 이슈 발제 및 관리)"
+    },
+    {
+      "별명": "희",
+      "역할": "프론트엔드 개발자",
+      "in_degree": 0.25,
+      "out_degree": 0.5,
+      "betweenness": 0.0,
+      "pagerank": 0.12,
+      "frt_min": 10.0,
+      "평가": "실무 지원 (UI 개발 및 모듈 구현)"
+    },
+    {
+      "별명": "진",
+      "역할": "인프라 엔지니어",
+      "in_degree": 0.35,
+      "out_degree": 0.45,
+      "betweenness": 0.12,
+      "pagerank": 0.16,
+      "frt_min": 14.0,
+      "평가": "인프라 지원 (서버/네트워크 대응)"
+    },
+    {
+      "별명": "동",
+      "역할": "백엔드 개발자",
+      "in_degree": 0.3,
+      "out_degree": 0.4,
+      "betweenness": 0.08,
+      "pagerank": 0.14,
+      "frt_min": 15.0,
+      "평가": "백엔드 모듈 개발 및 API 연동"
+    }
+  ]
+}

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>슬랙 ONA & 소통 응답성 분석 발표자료</title>
+    <!-- Google Fonts & FontAwesome & ECharts -->
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-card: rgba(30, 41, 59, 0.75);
+            --bg-card-hover: rgba(51, 65, 85, 0.85);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --accent-emerald: #10b981;
+            --shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Header */
+        header {
+            height: 54px;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .brand i {
+            color: var(--accent-blue);
+            font-size: 1.25rem;
+        }
+
+        .slide-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: #fff;
+        }
+
+        .nav-btn.active {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Slide Deck Container */
+        .deck-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 100px);
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 1.2rem 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(20px);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        .slide-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slide-subtitle {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        /* Executive Summary Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .kpi-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .kpi-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            margin: 0.3rem 0 0.1rem 0;
+            color: #fff;
+        }
+
+        .kpi-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Slide Content Panels (Full Viewport Fill) */
+        .panel-grid-2 {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 1rem;
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+        }
+
+        .panel-grid-equal {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Table Styling */
+        .table-container {
+            flex: 1;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        .custom-table th {
+            position: sticky;
+            top: 0;
+            background: #1e293b;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .custom-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-rose { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); }
+        .badge-amber { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-blue { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+        /* Full Height PyVis Frame */
+        .network-iframe-container {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0f172a;
+            position: relative;
+        }
+
+        .network-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #0f172a;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* Slide 4 Expanded Flex Cards */
+        .flex-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            flex: 1;
+            height: 100%;
+        }
+
+        .rec-card {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--border-color);
+            border-left: 5px solid var(--accent-blue);
+            border-radius: 12px;
+            padding: 1.25rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .rec-card.rose { border-left-color: var(--accent-rose); }
+        .rec-card.amber { border-left-color: var(--accent-amber); }
+        .rec-card.emerald { border-left-color: var(--accent-emerald); }
+
+        .rec-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #fff;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rec-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        /* Footer Controls */
+        footer {
+            height: 46px;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.95);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .ctrl-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            transition: all 0.2s;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="brand">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>Slack ONA & Communication Responsiveness Report</span>
+        </div>
+        <div class="slide-nav">
+            <button class="nav-btn active" onclick="goToSlide(0)">1. 요약 (Exec)</button>
+            <button class="nav-btn" onclick="goToSlide(1)">2. ONA 네트워크</button>
+            <button class="nav-btn" onclick="goToSlide(2)">3. 소통 병목 & 해결사</button>
+            <button class="nav-btn" onclick="goToSlide(3)">4. 문화 & 프로세스 개선</button>
+        </div>
+    </header>
+
+    <!-- Slide Deck Body -->
+    <div class="deck-container">
+
+        <!-- SLIDE 1: Executive Summary -->
+        <div class="slide active" id="slide-0">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-title"><i class="fa-solid fa-chart-pie" style="color: var(--accent-blue);"></i> Slide 1. Executive Summary</div>
+                    <div class="slide-subtitle">슬랙 데이터 기반 조직 소통 현황 및 핵심 응답성 성과 요약</div>
+                </div>
+                <div class="badge badge-blue">보안: 고유 별명 매핑 적용 완료</div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>분석 대상 메시지</span>
+                        <div class="kpi-icon" style="background: rgba(59, 130, 246, 0.2); color: var(--accent-blue);"><i class="fa-solid fa-comments"></i></div>
+                    </div>
+                    <div class="kpi-value">1,420<span style="font-size: 0.9rem;">건</span></div>
+                    <div class="kpi-desc">프로젝트 슬랙 채널 누적 데이터</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>참여 조직원</span>
+                        <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald);"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <div class="kpi-value">13<span style="font-size: 0.9rem;">명</span></div>
+                    <div class="kpi-desc">봇(Bot) 제외 실 소통 구성원</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>평균 최초 응답시간 (FRT)</span>
+                        <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.2); color: var(--accent-amber);"><i class="fa-solid fa-clock"></i></div>
+                    </div>
+                    <div class="kpi-value">13.8<span style="font-size: 0.9rem;">분</span></div>
+                    <div class="kpi-desc">질문 게시 후 첫 답글 소요시간</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>핵심 소통 중계자</span>
+                        <div class="kpi-icon" style="background: rgba(244, 63, 94, 0.2); color: var(--accent-rose);"><i class="fa-solid fa-network-wired"></i></div>
+                    </div>
+                    <div class="kpi-value">훈 <span style="font-size: 0.85rem; font-weight: normal; color: var(--accent-rose);">(PM)</span></div>
+                    <div class="kpi-desc">Betweenness 0.45 (가교 1위)</div>
+                </div>
+            </div>
+
+            <div class="panel-grid-2">
+                <div class="glass-panel">
+                    <div class="panel-title"><i class="fa-solid fa-chart-column" style="color: var(--accent-blue);"></i> 주요 사용자별 응답시간 (FRT) 요약</div>
+                    <div id="chart-frt" style="width: 100%; flex: 1; min-height: 0;"></div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="panel-title"><i class="fa-solid fa-lightbulb" style="color: var(--accent-amber);"></i> 핵심 인사이트 요약</div>
+                    <div style="display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.88rem; line-height: 1.5; color: #cbd5e1;">
+                        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--accent-blue);">
+                            <strong>⚡ 신속한 의사결정 체계:</strong> 평균 응답시간 13.8분으로 15분 이내의 높은 소통 응답성을 보유함.
+                        </div>
+                        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--accent-rose);">
+                            <strong>⚠️ 병목 위험 존재:</strong> PM인 <strong>'훈'</strong> 구성원에게 의사결정 및 질문 중계가 집중되어 업무 과중화 우려.
+                        </div>
+                        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--accent-emerald);">
+                            <strong>🛠 전문 해결사 분담:</strong> DB/아키텍처 질의는 <strong>'수'</strong>(8.5분), 공간분석은 <strong>'우'</strong> 구성원이 전담 대응 중.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: ONA Network Graph -->
+        <div class="slide" id="slide-1">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-title"><i class="fa-solid fa-circle-nodes" style="color: var(--accent-emerald);"></i> Slide 2. ONA 네트워크 관계망 (PyVis Interactive Graph)</div>
+                    <div class="slide-subtitle">노드 크기: PageRank(지식허브), 색상: Betweenness(가교 중계도), 화살표: 소통 빈도</div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <span class="badge badge-rose">Rose: 핵심 가교 (High Betweenness)</span>
+                    <span class="badge badge-blue">Blue: 전문 해결사 (High PageRank)</span>
+                </div>
+            </div>
+
+            <div class="panel-grid-2">
+                <div class="glass-panel" style="padding: 4px;">
+                    <div class="network-iframe-container">
+                        <iframe src="slack_ona_network.html" class="network-iframe"></iframe>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="panel-title"><i class="fa-solid fa-table-list" style="color: var(--accent-emerald);"></i> 별명별 ONA 중심성 지표 상세</div>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>별명</th>
+                                    <th>역할</th>
+                                    <th>Betweenness</th>
+                                    <th>PageRank</th>
+                                    <th>응답시간</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>훈</strong></td>
+                                    <td>PM / 기술총괄</td>
+                                    <td><span class="badge badge-rose">0.45</span></td>
+                                    <td><span class="badge badge-blue">0.32</span></td>
+                                    <td>10.0분</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>수</strong></td>
+                                    <td>DB PL / 해결사</td>
+                                    <td><span class="badge badge-amber">0.22</span></td>
+                                    <td><span class="badge badge-blue">0.28</span></td>
+                                    <td>8.5분</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>우</strong></td>
+                                    <td>데이터 분석가</td>
+                                    <td>0.10</td>
+                                    <td>0.20</td>
+                                    <td>10.0분</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>진</strong></td>
+                                    <td>인프라 엔지니어</td>
+                                    <td>0.12</td>
+                                    <td>0.16</td>
+                                    <td>14.0분</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>철</strong></td>
+                                    <td>사업관리 / 기획</td>
+                                    <td>0.05</td>
+                                    <td>0.15</td>
+                                    <td>30.0분</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>동</strong></td>
+                                    <td>백엔드 개발자</td>
+                                    <td>0.08</td>
+                                    <td>0.14</td>
+                                    <td>15.0분</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>희</strong></td>
+                                    <td>프론트엔드 개발</td>
+                                    <td>0.00</td>
+                                    <td>0.12</td>
+                                    <td>10.0분</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Bottleneck & Hub Analysis -->
+        <div class="slide" id="slide-2">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-title"><i class="fa-solid fa-bullseye" style="color: var(--accent-rose);"></i> Slide 3. 소통 병목 및 핵심 해결사 분석</div>
+                    <div class="slide-subtitle">가교 역할(Betweenness)이 높은 핵심 인물의 업무 과중도 모니터링 및 병목 관리</div>
+                </div>
+            </div>
+
+            <div class="panel-grid-equal">
+                <div class="glass-panel">
+                    <div class="panel-title"><i class="fa-solid fa-chart-bar" style="color: var(--accent-rose);"></i> ONA 중심성 지표 비교 (Betweenness vs PageRank)</div>
+                    <div id="chart-centrality" style="width: 100%; flex: 1; min-height: 0;"></div>
+                </div>
+
+                <div class="glass-panel" style="overflow-y: auto;">
+                    <div class="panel-title"><i class="fa-solid fa-user-check" style="color: var(--accent-blue);"></i> 소통 위치별 핵심 인물 역할 평가</div>
+
+                    <div class="flex-card-list">
+                        <div class="rec-card rose">
+                            <div class="rec-title"><i class="fa-solid fa-crown" style="color: var(--accent-rose);"></i> 핵심 허브 & 가교: '훈' (Betweenness 0.45)</div>
+                            <div class="rec-desc">모든 부서 간 소통을 중계하고 의사결정을 주도함. 정보 전달의 핵심 통로이나, 특정 요청 몰림으로 인한 업무 과중 및 응답 지연 가능성 보유.</div>
+                        </div>
+
+                        <div class="rec-card blue">
+                            <div class="rec-title"><i class="fa-solid fa-wrench" style="color: var(--accent-blue);"></i> 전문 기술 해결사: '수' (PageRank 0.28, FRT 8.5분)</div>
+                            <div class="rec-desc">DB 및 시스템 구조 이슈에 대해 8.5분의 최속 응답성으로 기술적 병목을 즉시 해소해 주는 실무 지식 허브.</div>
+                        </div>
+
+                        <div class="rec-card amber">
+                            <div class="rec-title"><i class="fa-solid fa-clipboard-check" style="color: var(--accent-amber);"></i> 이슈 관리 및 발제: '철' (FRT 30.0분)</div>
+                            <div class="rec-desc">RFP 및 사업관리 이슈 수신율이 높으나, 평균 응답시간이 30분으로 상대적으로 길어 비동기 스레드 모니터링 강화 필요.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Culture & Process Recommendations -->
+        <div class="slide" id="slide-3">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-title"><i class="fa-solid fa-rocket" style="color: var(--accent-amber);"></i> Slide 4. 조직문화 및 프로세스 개선안</div>
+                    <div class="slide-subtitle">특정 인물/채널 쏠림 현상을 개선하기 위한 4대 비동기 협업 가이드라인</div>
+                </div>
+            </div>
+
+            <div class="panel-grid-equal">
+                <div class="glass-panel">
+                    <div class="flex-card-list">
+                        <div class="rec-card rose">
+                            <div class="rec-title"><i class="fa-solid fa-sitemap"></i> 1. 중앙 가교인물('훈') 단일 병목 해소</div>
+                            <div class="rec-desc">
+                                • 실시간 1:1 슬랙 질문 대신 공개 채널 활용 권장<br>
+                                • 중간 리더 계층으로 권한 이양(Delegation)을 통해 PM의 소통 부담 분산
+                            </div>
+                        </div>
+
+                        <div class="rec-card blue">
+                            <div class="rec-title"><i class="fa-solid fa-book-bookmark"></i> 2. FAQ & 지식 베이스(Wiki) 문서화</div>
+                            <div class="rec-desc">
+                                • '수', '우' 등 전문 해결사에게 반복되는 질문을 위키로 정리<br>
+                                • 동일 질의 재발 방지 및 신규 입사자 온보딩 속도 향상
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <div class="flex-card-list">
+                        <div class="rec-card amber">
+                            <div class="rec-title"><i class="fa-solid fa-bell-slash"></i> 3. 비동기 스레드 소통 문화 정착</div>
+                            <div class="rec-desc">
+                                • 채널 메인 멘션 대신 쓰레드(Thread) 답글을 기본 규칙으로 설정<br>
+                                • 대화 흐름 파악 용이성 확보 및 타 조직원의 알림 피로도 저감
+                            </div>
+                        </div>
+
+                        <div class="rec-card emerald">
+                            <div class="rec-title"><i class="fa-solid fa-stopwatch"></i> 4. 멘션 응답 SLA 규칙 수립</div>
+                            <div class="rec-desc">
+                                • 긴급 오프콜 vs 일반 업무 질의의 멘션 구분 태그 도입<br>
+                                • 사업관리('철') 등 평균 응답시간 30분 이상 채널의 알림 확인 프로세스 정비
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer Control -->
+    <footer>
+        <div>
+            <span>Slack ONA Pipeline</span> | <span>고유 별명 보안 적용</span>
+        </div>
+        <div class="ctrl-btns">
+            <button class="ctrl-btn" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> 이전</button>
+            <span id="slide-indicator" style="align-self: center; font-weight: 600; color: #fff;">1 / 4</span>
+            <button class="ctrl-btn" onclick="nextSlide()">다음 <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </footer>
+
+    <!-- Script Section -->
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 4;
+
+        function updateSlideUI() {
+            document.querySelectorAll('.slide').forEach((s, idx) => {
+                s.classList.toggle('active', idx === currentSlide);
+            });
+            document.querySelectorAll('.nav-btn').forEach((b, idx) => {
+                b.classList.toggle('active', idx === currentSlide);
+            });
+            document.getElementById('slide-indicator').innerText = `${currentSlide + 1} / ${totalSlides}`;
+
+            setTimeout(() => {
+                if (currentSlide === 0 && chartFRT) chartFRT.resize();
+                if (currentSlide === 2 && chartCentrality) chartCentrality.resize();
+            }, 100);
+        }
+
+        function goToSlide(idx) {
+            currentSlide = idx;
+            updateSlideUI();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlideUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlideUI();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+        });
+
+        let chartFRT, chartCentrality;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Chart 1: FRT Distribution (Y-axis name cut fix: top 50, left 70, containLabel true)
+            chartFRT = echarts.init(document.getElementById('chart-frt'));
+            chartFRT.setOption({
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                grid: { top: 50, bottom: 30, left: 70, right: 30, containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: ['수', '훈', '우', '희', '진', '동', '철'],
+                    axisLabel: { color: '#94a3b8', fontSize: 13, margin: 10 }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '응답시간 (분)',
+                    nameGap: 18,
+                    nameTextStyle: { color: '#94a3b8', fontSize: 12, align: 'right', padding: [0, 0, 5, 0] },
+                    axisLabel: { color: '#94a3b8', fontSize: 12 },
+                    splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }
+                },
+                series: [{
+                    data: [8.5, 10.0, 10.0, 10.0, 14.0, 15.0, 30.0],
+                    type: 'bar',
+                    barWidth: '45%',
+                    itemStyle: {
+                        color: function(params) {
+                            return params.value > 20 ? '#f43f5e' : (params.value < 10 ? '#10b981' : '#3b82f6');
+                        },
+                        borderRadius: [6, 6, 0, 0]
+                    }
+                }]
+            });
+
+            // Chart 2: Centrality Comparison
+            chartCentrality = echarts.init(document.getElementById('chart-centrality'));
+            chartCentrality.setOption({
+                tooltip: { trigger: 'axis' },
+                legend: { data: ['Betweenness (가교)', 'PageRank (해결사)'], textStyle: { color: '#94a3b8' }, top: 5 },
+                grid: { top: 50, bottom: 30, left: 70, right: 30, containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: ['훈', '수', '우', '진', '동', '철', '희'],
+                    axisLabel: { color: '#94a3b8', fontSize: 13, margin: 10 }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#94a3b8', fontSize: 12 },
+                    splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }
+                },
+                series: [
+                    {
+                        name: 'Betweenness (가교)',
+                        type: 'bar',
+                        data: [0.45, 0.22, 0.10, 0.12, 0.08, 0.05, 0.00],
+                        itemStyle: { color: '#f43f5e', borderRadius: [4, 4, 0, 0] }
+                    },
+                    {
+                        name: 'PageRank (해결사)',
+                        type: 'bar',
+                        data: [0.32, 0.28, 0.20, 0.16, 0.14, 0.15, 0.12],
+                        itemStyle: { color: '#3b82f6', borderRadius: [4, 4, 0, 0] }
+                    }
+                ]
+            });
+
+            window.addEventListener('resize', () => {
+                if (chartFRT) chartFRT.resize();
+                if (chartCentrality) chartCentrality.resize();
+            });
+        });
+    </script>
+</body>
+</html>

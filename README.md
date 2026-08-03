@@ -1,7 +1,17 @@
 # Slack ONA & Communication Responsiveness Web Presentation
 
-슬랙 데이터 기반 조직 네트워크 분석(ONA) 및 소통 응답성 분석 웹 발표자료 프로젝트입니다.
-
+슬랙 데이터 기반 조직 네트워크 분석(ONA) 및 소통 응답성 분석 및 대시보드를 생성할 수 있는 파이썬 코드입니다.  
+슬랙에서 선택한 프로젝트를 내보내가하여 다운로드받은 압축파일을 가지고 분석할 수 있습니다.  
+  
+![사용자별 응답시간](capture/slide1.png)  
+  
+![사용자간 관계망](capture/slide2.png)  
+  
+![중심성 지표 분석](capture/slide3.png)  
+  
+![개선방안](capture/slide4.png)  
+  
+  
 ## 🔒 개인정보 보호 (Anonymization Policy)
 본 프로젝트 결과물에는 실명을 고유 별명으로 치환하여 개인정보가 포함되지 않도록 합니다. 
 
